@@ -223,7 +223,7 @@ function resetGame() {
   $('hasil').classList.remove('show');
   renderDigits();
   $('stageInfo').textContent =
-    'Tahap 1: angka pertama dan angka terakhir akan berputar bersamaan.';
+    'Tahap 1: dua angka paling kiri akan berputar bersamaan.';
   updateButtons();
 }
 
@@ -257,10 +257,13 @@ function getCandidatePool() {
   });
 }
 
+/* Tahap 1: dua digit kiri (posisi 0 dan 1).
+   Tahap 2: digit ketiga (posisi 2).
+   Tahap 3: digit keempat (posisi 3). */
 function getActivePositions() {
-  if (stage === 0) return [0, 3];
-  if (stage === 1) return [1];
-  if (stage === 2) return [2];
+  if (stage === 0) return [0, 1];
+  if (stage === 1) return [2];
+  if (stage === 2) return [3];
   return [];
 }
 
@@ -286,10 +289,10 @@ function startSpin() {
 
   $('stageInfo').textContent =
     stage === 0
-      ? 'TAHAP 1 — Angka pertama dan angka terakhir sedang berputar.'
+      ? 'TAHAP 1 — Dua angka paling kiri sedang berputar.'
       : stage === 1
-        ? 'TAHAP 2 — Angka kedua sedang berputar.'
-        : 'TAHAP 3 — Angka ketiga sedang berputar.';
+        ? 'TAHAP 2 — Angka ketiga sedang berputar.'
+        : 'TAHAP 3 — Angka keempat sedang berputar.';
 
   showStatus('Angka sedang berputar. Tekan STOP MANUAL untuk mengunci angka.');
 
@@ -334,8 +337,8 @@ function stopSpin() {
   if (stage === 0) {
     stage = 1;
     $('stageInfo').textContent =
-      'Tahap 1 selesai. Angka pertama dan terakhir terkunci. Lanjutkan ke tahap 2.';
-    showStatus('Angka pertama dan terakhir berhasil dikunci.');
+      'Tahap 1 selesai. Dua angka paling kiri terkunci. Lanjutkan ke tahap 2.';
+    showStatus('Dua angka pertama berhasil dikunci.');
     updateButtons();
     return;
   }
@@ -343,8 +346,8 @@ function stopSpin() {
   if (stage === 1) {
     stage = 2;
     $('stageInfo').textContent =
-      'Tahap 2 selesai. Angka kedua terkunci. Lanjutkan ke tahap 3.';
-    showStatus('Angka kedua berhasil dikunci.');
+      'Tahap 2 selesai. Angka ketiga terkunci. Lanjutkan ke tahap 3.';
+    showStatus('Angka ketiga berhasil dikunci.');
     updateButtons();
     return;
   }
