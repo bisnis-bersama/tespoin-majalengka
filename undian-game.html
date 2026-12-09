@@ -36,7 +36,12 @@ html,body{margin:0;min-height:100%;background:#eef1f5;color:#171717;font-family:
 .digit-display span{display:flex;align-items:center;justify-content:center;width:clamp(54px,13vw,112px);height:clamp(76px,17vw,128px);background:#101820;color:var(--gold);border:3px solid var(--gold);border-radius:14px;font-size:clamp(38px,9vw,76px);font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 5px 15px #0003}
 .digit-display span.locked{background:#198754;color:#fff;border-color:var(--gold)}
 .digit-display span.spinning{color:#fff;background:#263746}
-.stage-info{background:#fffbea;border:1px solid #f5c400;border-radius:10px;padding:15px;margin:10px 0 12px;text-align:center;font-weight:800;min-height:48px;width:100%;line-height:1.5}\n.parity-spotlight{display:none;width:100%;margin:0 0 20px;padding:16px 12px;border:3px solid #f5c400;border-radius:16px;background:#101820;color:#f5c400;text-align:center;font-size:clamp(30px,7vw,54px);font-weight:1000;letter-spacing:3px;line-height:1.1;box-shadow:0 6px 18px #0002}\n.parity-spotlight.show{display:block}\n.parity-spotlight.spinning{animation:parityPulse .45s ease-in-out infinite alternate}\n.parity-spotlight small{display:block;color:#fff;font-size:12px;letter-spacing:1.5px;margin-bottom:8px}\n@keyframes parityPulse{from{transform:scale(.98);opacity:.78}to{transform:scale(1.02);opacity:1}}
+.stage-info{background:#fffbea;border:1px solid #f5c400;border-radius:10px;padding:15px;margin:10px 0 12px;text-align:center;font-weight:800;min-height:48px;width:100%;line-height:1.5}
+.parity-spotlight{display:none;width:100%;margin:0 0 20px;padding:16px 12px;border:3px solid #f5c400;border-radius:16px;background:#101820;color:#f5c400;text-align:center;font-size:clamp(30px,7vw,54px);font-weight:1000;letter-spacing:3px;line-height:1.1;box-shadow:0 6px 18px #0002}
+.parity-spotlight.show{display:block}
+.parity-spotlight.spinning{animation:parityPulse .45s ease-in-out infinite alternate}
+.parity-spotlight small{display:block;color:#fff;font-size:12px;letter-spacing:1.5px;margin-bottom:8px}
+@keyframes parityPulse{from{transform:scale(.98);opacity:.78}to{transform:scale(1.02);opacity:1}}
 .spin-controls{display:flex;justify-content:center;gap:12px;width:100%;max-width:560px}
 .spin-controls button{flex:1;min-height:54px;font-size:16px}
 .result{display:none;text-align:center;border:3px solid var(--gold);background:#fffbea;border-radius:16px;padding:22px;overflow-wrap:anywhere}
@@ -88,7 +93,8 @@ html,body{margin:0;min-height:100%;background:#eef1f5;color:#171717;font-family:
     <div class="digit-display" aria-label="Nomor undian empat digit">
       <span id="digit0">?</span><span id="digit1">?</span><span id="digit2">?</span><span id="digit3">?</span>
     </div>
-    <div id="stageInfo" class="stage-info">Muat data peserta untuk memulai pengundian.</div>\n    <div id="paritySpotlight" class="parity-spotlight" aria-live="polite"><small>HASIL GANJIL / GENAP</small><span id="parityText">—</span></div>
+    <div id="stageInfo" class="stage-info">Muat data peserta untuk memulai pengundian.</div>
+    <div id="paritySpotlight" class="parity-spotlight" aria-live="polite"><small>HASIL PILIHAN</small><span id="parityText">—</span></div>
     <div class="controls spin-controls">
       <button id="putar" class="btn green" type="button" disabled>▶ PUTAR SPIN</button>
       <button id="stop" class="btn dark" type="button" disabled>■ STOP MANUAL</button>
