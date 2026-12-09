@@ -84,7 +84,7 @@ html,body{margin:0;min-height:100%;background:#eef1f5;color:#171717;font-family:
 <div class="main-grid">
   <section class="panel drawing-panel">
     <div class="digit-title">PENGUNDIAN NOMOR 4 DIGIT</div>
-    <div class="digit-subtitle">STOP MANUAL untuk mengunci angka dan memilih ganjil/genap pada setiap tahap</div>
+    <div class="digit-subtitle">STOP MANUAL untuk mengunci angka dan memilih ganjil/genap pada tahap penyaringan</div>
     <div class="digit-display" aria-label="Nomor undian empat digit">
       <span id="digit0">?</span><span id="digit1">?</span><span id="digit2">?</span><span id="digit3">?</span>
     </div>
@@ -144,7 +144,8 @@ let isSpinning = false;
 let spinTimer = null;
 let gameComplete = false;
 let selectedWinner = null;
-let parityChoice = null; // 0 = genap, 1 = ganjil
+let thirdDigitParity = null; // 0 genap, 1 ganjil untuk digit ketiga
+let lastDigitParity = null; // 0 genap, 1 ganjil untuk digit terakhir
 let celebrationTimer = null;
 
 function showStatus(msg, type = 'ok') {
@@ -220,7 +221,8 @@ function resetGame() {
   stage = 0;
   lockedDigits = [null, null, null, null];
   selectedWinner = null;
-  parityChoice = null;
+  thirdDigitParity = null;
+  lastDigitParity = null;
   gameComplete = false;
   $('hasil').classList.remove('show');
   renderDigits();
@@ -234,15 +236,17 @@ function updateButtons() {
   $('stop').disabled = !isSpinning;
   $('muat').disabled = isSpinning;
   $('jenisUndian').disabled = isSpinning;
-
   if (gameComplete) {
     $('putar').textContent = '▶ UNDIAN BERIKUTNYA';
   } else {
-    $('putar').textContent =
-      stage === 0 ? '▶ PUTAR TAHAP 1' :
-      stage === 1 ? '▶ PUTAR TAHAP 2' :
-      stage === 2 ? '▶ PUTAR GANJIL / GENAP' :
-      '▶ PUTAR ANGKA TERAKHIR';
+    const labels = [
+      '▶ PUTAR 2 ANGKA PERTAMA',
+      '▶ PUTAR GANJIL / GENAP DIGIT 3',
+      '▶ PUTAR ANGKA KETIGA',
+      '▶ PUTAR GANJIL / GENAP DIGIT TERAKHIR',
+      '▶ PUTAR ANGKA TERAKHIR'
+    ];
+    $('putar').textContent = labels[stage] || '▶ PUTAR SPIN';
   }
 }
 
@@ -256,7 +260,8 @@ function getCandidatePool() {
       if (lockedDigits[i] !== null &&
           code[i] !== String(lockedDigits[i])) return false;
     }
-    if (parityChoice !== null && (Number(code[3]) % 2) !== parityChoice) return false;
+    if (thirdDigitParity !== null && (Number(code[2]) % 2) !== thirdDigitParity) return false;
+    if (lastDigitParity !== null && (Number(code[3]) % 2) !== lastDigitParity) return false;
     return true;
   });
 }
@@ -266,9 +271,8 @@ function getCandidatePool() {
    Tahap 3: digit keempat (posisi 3). */
 function getActivePositions() {
   if (stage === 0) return [0, 1];
-  if (stage === 1) return [2];
-  if (stage === 2) return []; // Tahap ganjil/genap tidak mengunci posisi digit.
-  if (stage === 3) return [3];
+  if (stage === 2) return [2];
+  if (stage === 4) return [3];
   return [];
 }
 
@@ -280,14 +284,7 @@ function startSpin() {
     updateEligible();
   }
 
-  let pool = getCandidatePool();
-  if (stage === 2) {
-    const parityPool = pool.filter(p => {
-      const last = Number(digitCode(p)[3]);
-      return parityChoice === null || (last % 2 === parityChoice);
-    });
-    pool = parityPool;
-  }
+  const pool = getCandidatePool();
   if (!pool.length) {
     showStatus('Tidak ada peserta yang cocok dengan angka/tahap yang dipilih.', 'err');
     return;
@@ -299,14 +296,14 @@ function startSpin() {
   const positions = getActivePositions();
   $('hasil').classList.remove('show');
 
-  $('stageInfo').textContent =
-    stage === 0
-      ? 'TAHAP 1 — Dua angka paling kiri sedang berputar.'
-      : stage === 1
-        ? 'TAHAP 2 — Angka ketiga sedang berputar.'
-        : stage === 2
-          ? 'TAHAP 3 — Pilihan GANJIL / GENAP sedang berputar.'
-          : 'TAHAP 4 — Angka terakhir sedang berputar.';
+  const stageMessages = [
+    'TAHAP 1 — Dua angka paling kiri sedang berputar.',
+    'TAHAP 2 — GANJIL / GENAP untuk angka ketiga sedang berputar.',
+    'TAHAP 3 — Angka ketiga sedang berputar.',
+    'TAHAP 4 — GANJIL / GENAP untuk angka terakhir sedang berputar.',
+    'TAHAP 5 — Angka terakhir sedang berputar.'
+  ];
+  $('stageInfo').textContent = stageMessages[stage];
 
   showStatus('Angka sedang berputar. Tekan STOP MANUAL untuk mengunci angka.');
 
@@ -315,9 +312,9 @@ function startSpin() {
     positions.forEach(position => {
       animated[position] = Math.floor(Math.random() * 10);
     });
-    if (stage === 2) {
-      $('stageInfo').textContent =
-        'TAHAP 3 — ' + (Math.random() < 0.5 ? 'GANJIL' : 'GENAP') + ' sedang berputar.';
+    if (stage === 1 || stage === 3) {
+      $('stageInfo').textContent = stageMessages[stage] + ' Hasil sementara: ' +
+        (Math.random() < 0.5 ? 'GANJIL' : 'GENAP') + '.';
     }
     renderDigits(animated);
   }, 75);
@@ -325,11 +322,10 @@ function startSpin() {
 
 function stopSpin() {
   if (!isSpinning) return;
-
   clearInterval(spinTimer);
   spinTimer = null;
 
-  let pool = getCandidatePool();
+  const pool = getCandidatePool();
   if (!pool.length) {
     isSpinning = false;
     updateButtons();
@@ -337,62 +333,58 @@ function stopSpin() {
     return;
   }
 
-  if (stage === 2) {
-    // Pilih GANJIL/GENAP secara acak, lalu saring semua kandidat berdasarkan digit terakhir.
-    const availableParities = [0, 1].filter(parity =>
-      pool.some(p => Number(digitCode(p)[3]) % 2 === parity)
-    );
-    if (!availableParities.length) {
-      isSpinning = false;
-      updateButtons();
-      showStatus('Tidak ada kandidat untuk tahap ganjil/genap.', 'err');
-      return;
-    }
-    parityChoice = availableParities[Math.floor(Math.random() * availableParities.length)];
-    const parityName = parityChoice === 0 ? 'GENAP' : 'GANJIL';
+  // Tahap 2: ganjil/genap berdasarkan digit ketiga.
+  if (stage === 1) {
+    const available = [0, 1].filter(v => pool.some(p => Number(digitCode(p)[2]) % 2 === v));
+    thirdDigitParity = available[Math.floor(Math.random() * available.length)];
+    const label = thirdDigitParity === 0 ? 'GENAP' : 'GANJIL';
+    const remaining = pool.filter(p => Number(digitCode(p)[2]) % 2 === thirdDigitParity);
+    stage = 2;
     isSpinning = false;
+    $('stageInfo').textContent = 'TAHAP 2 SELESAI — DIGIT KETIGA ' + label + '. ' + remaining.length + ' kandidat lanjut.';
+    showStatus('Hasil ganjil/genap digit ketiga: ' + label + '. Kandidat tersisa: ' + remaining.length + '.');
+    updateButtons();
+    return;
+  }
 
-    const remaining = pool.filter(p => Number(digitCode(p)[3]) % 2 === parityChoice);
-    $('stageInfo').textContent =
-      'TAHAP 3 SELESAI — ' + parityName + '. ' + remaining.length +
-      ' peserta cocok dan lanjut ke angka terakhir.';
-    showStatus('Hasil tahap ganjil/genap: ' + parityName +
-      '. Kandidat tersisa: ' + remaining.length + '.');
-    stage = 3;
+  // Tahap 4: ganjil/genap berdasarkan digit terakhir.
+  if (stage === 3) {
+    const available = [0, 1].filter(v => pool.some(p => Number(digitCode(p)[3]) % 2 === v));
+    lastDigitParity = available[Math.floor(Math.random() * available.length)];
+    const label = lastDigitParity === 0 ? 'GENAP' : 'GANJIL';
+    const remaining = pool.filter(p => Number(digitCode(p)[3]) % 2 === lastDigitParity);
+    stage = 4;
+    isSpinning = false;
+    $('stageInfo').textContent = 'TAHAP 4 SELESAI — DIGIT TERAKHIR ' + label + '. ' + remaining.length + ' kandidat lanjut.';
+    showStatus('Hasil ganjil/genap digit terakhir: ' + label + '. Kandidat tersisa: ' + remaining.length + '.');
     updateButtons();
     return;
   }
 
   const chosen = pool[Math.floor(Math.random() * pool.length)];
   const code = digitCode(chosen);
-
-  getActivePositions().forEach(position => {
-    lockedDigits[position] = code[position];
-  });
-
+  getActivePositions().forEach(position => { lockedDigits[position] = code[position]; });
   isSpinning = false;
   renderDigits();
 
   if (stage === 0) {
     stage = 1;
-    $('stageInfo').textContent =
-      'Tahap 1 selesai. Dua angka paling kiri terkunci. Lanjutkan ke tahap 2.';
+    $('stageInfo').textContent = 'Tahap 1 selesai. Dua angka pertama terkunci. Berikutnya ganjil/genap digit ketiga.';
     showStatus('Dua angka pertama berhasil dikunci.');
     updateButtons();
     return;
   }
-
-  if (stage === 1) {
-    stage = 2;
-    $('stageInfo').textContent =
-      'Tahap 2 selesai. Angka ketiga terkunci. Lanjutkan ke tahap ganjil/genap.';
-    showStatus('Angka ketiga berhasil dikunci. Berikutnya pilih ganjil/genap.');
+  if (stage === 2) {
+    stage = 3;
+    $('stageInfo').textContent = 'Angka ketiga terkunci. Berikutnya ganjil/genap digit terakhir.';
+    showStatus('Angka ketiga berhasil dikunci.');
     updateButtons();
     return;
   }
-
-  selectedWinner = chosen;
-  finishWinner();
+  if (stage === 4) {
+    selectedWinner = chosen;
+    finishWinner();
+  }
 }
 
 function finishWinner() {
