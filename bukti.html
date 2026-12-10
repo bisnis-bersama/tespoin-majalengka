@@ -325,7 +325,7 @@ function renderParticipant(p) {
       showStatus("Bukti JPG dibuat. WhatsApp peserta akan dibuka setelah jeda 3 detik.");
       await new Promise(resolve => setTimeout(resolve, 3000));
 
-      const pesanWA = "Halo " + (p.nama || "Peserta") +
+      const pesanWA = "Halo kak " + (p.nama || "Peserta") +
         ", bukti registrasi Roadshow Sertifikasi Profesi BNSP TESPOIN DPD Majalengka Anda sudah dibuat." +
         "\nKode registrasi / nomor undian doorprize: " + kode +
         "\nUkuran kaos: " + (p.ukuran || "-") +
